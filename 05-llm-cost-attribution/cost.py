@@ -43,6 +43,8 @@ def uncached_input(record: dict, price: dict) -> int:
     cached = record["cache_read_tokens"] + record["cache_write_tokens"]
     if price["input_counts"] == "uncached":
         return record["input_tokens"]
+    if price["input_counts"] != "all":
+        raise ValueError(f'input_counts must be "all" or "uncached", not {price["input_counts"]!r}')
     if cached > record["input_tokens"]:
         raise ValueError(
             f"{record['request_id']}: more cached than input tokens, so this provider's count "
@@ -59,6 +61,11 @@ def cost_of(record: dict, price: dict) -> Decimal:
         + record["cache_write_tokens"] * price["cache_write"]
         + record["output_tokens"] * price["output"]
     ) / MILLION
+
+
+def reached(before: Decimal, after: Decimal, level: Decimal) -> bool:
+    """True for the one record that takes the spending to `level`. Any cost reaches a level of 0."""
+    return before < level <= after or before == level == 0 < after
 
 
 def attribute(records: list[dict], config: dict) -> Report:
@@ -87,19 +94,19 @@ def attribute(records: list[dict], config: dict) -> Report:
             limit = config.get("budgets", {}).get(scope, {}).get(name)
             if limit is None:
                 continue
-            for level in ALERT_AT:  # one alert per level, at the record that crossed it
-                if before < level * limit <= spent[name]:
+            for level in ALERT_AT:
+                if reached(before, spent[name], level * limit):
                     day = record["time"][:10]
                     report.alerts.append(
                         f"{day} {scope} {name}: {level:.0%} of the {limit} budget used"
                     )
-            if before < limit <= spent[name]:
+            if reached(before, spent[name], limit):
                 report.over_budget.append(f"{scope} {name}")
     return report
 
 
 def month_end_forecast(spent: Decimal, today: date, days_in_month: int) -> Decimal:
-    """Straight line from the month so far. Good enough for a warning, not for a plan."""
+    """Straight line from the month so far. A rough warning that ignores changes in traffic."""
     return spent / today.day * days_in_month
 
 
@@ -116,7 +123,8 @@ def main() -> int:
     print(table("By tenant", report.tenant))
     print(table("By feature", report.feature))
     print(f"Total {report.total:.2f}, of which failed attempts {report.failed_attempts:.2f}")
-    print("\n".join(report.alerts))
+    for alert in report.alerts:
+        print(alert)
     if report.unpriced:
         print(f"NOT COUNTED, no price for: {dict(report.unpriced)}", file=sys.stderr)
         return 2

@@ -45,6 +45,11 @@ def test_a_wrong_input_counts_setting_is_noticed():
         cost.cost_of(record(input_tokens=10, cache_read_tokens=500), LARGE)
 
 
+def test_a_misspelled_input_counts_setting_is_refused():
+    with pytest.raises(ValueError, match="input_counts must be"):
+        cost.cost_of(record(), LARGE | {"input_counts": "uncache"})
+
+
 def test_every_attempt_is_billed_but_a_redelivered_record_is_not():
     failed = record(ok=False)
     retry = record(attempt=2, time="2026-11-01T00:00:20+00:00")
@@ -82,3 +87,11 @@ def test_each_budget_level_alerts_once_on_the_day_it_is_crossed():
         "2026-11-15 tenant acme: 100% of the 60 budget used",
     ]
     assert report.over_budget == ["tenant acme"]
+
+
+def test_a_budget_of_zero_is_spent_by_the_first_cost():
+    config = CONFIG | {"budgets": {"tenant": {"trial": 0}}}
+    free = record(request_id="r0", tenant="trial", input_tokens=0)
+    rows = [free, *(record(request_id=f"r{n}", tenant="trial") for n in (1, 2))]
+    assert cost.attribute([free], config).over_budget == []
+    assert cost.attribute(rows, config).over_budget == ["tenant trial"]
