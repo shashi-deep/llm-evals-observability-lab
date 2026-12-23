@@ -1,8 +1,11 @@
 import json
 
 import checker
+import experiment
 import pytest
 from orders import SCHEMA, make_orders
+
+from recorded_chat import RecordedChat
 
 ORDER = make_orders()[0]
 TRUTH = ORDER["truth"]
@@ -51,15 +54,15 @@ class FakeModel:
         return self.answers.pop(0)
 
 
-def run_repair(first: dict, *later: dict) -> tuple[str, int, list[dict]]:
+def run_repair(first: dict, *later: dict) -> tuple[str, list[str], list[dict]]:
     model = FakeModel(*later)
-    final, calls = checker.repair(model, "p", "e", SCHEMA, first, max_tokens=100)
-    return kind(final), calls, model.requests
+    final, reasons = checker.repair(model, "p", "e", SCHEMA, first, max_tokens=100)
+    return kind(final), reasons, model.requests
 
 
 def test_repair_tells_the_model_what_was_wrong():
-    outcome, calls, requests = run_repair(reply(changed(currency="euros")), reply(TRUTH))
-    assert (outcome, calls) == ("correct", 1)
+    outcome, reasons, requests = run_repair(reply(changed(currency="euros")), reply(TRUTH))
+    assert (outcome, reasons) == ("correct", ["wrong shape"])
     assert "$.currency" in requests[0]["messages"][-1]["content"]
     assert requests[0]["max_tokens"] == 100
 
@@ -73,15 +76,25 @@ def test_repair_gives_a_truncated_answer_more_room_instead_of_a_complaint():
 
 def test_repair_stops_after_two_rounds():
     bad = reply("no")
-    assert run_repair(bad, bad, bad)[:2] == ("not json", 2)
+    assert run_repair(bad, bad, bad)[:2] == ("not json", ["not json", "not json"])
 
 
 def test_repair_cannot_see_a_wrong_value():
     wrong = reply(changed(customer="Someone Else"))
-    assert run_repair(wrong) == ("wrong value", 0, [])
+    assert run_repair(wrong) == ("wrong value", [], [])
 
 
 @pytest.mark.parametrize("order", make_orders())
 def test_the_generated_truth_passes_its_own_checks(order):
     answer = reply(order["truth"])
     assert checker.classify(answer, SCHEMA, order["truth"]) == "correct"
+
+
+def test_saved_replies_show_what_the_loop_does_and_that_backslash_d_stops_enforcement():
+    result = experiment.measure(RecordedChat(experiment.DATA / "replies.jsonl"))
+    truncated_first = [path for path in result["paths"] if path[0] == "truncated"]
+    assert truncated_first
+    assert all(path[1] != "truncated" for path in truncated_first)
+    assert result["repaired"].count("wrong value") > result["first"].count("wrong value")
+    assert result["fenced"]["escaped"] == len(result["first"])
+    assert result["fenced"]["plain class"] == 0

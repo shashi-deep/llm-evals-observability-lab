@@ -8,7 +8,6 @@ import re
 from jsonschema import Draft202012Validator
 
 KINDS = ["correct", "wrong value", "totals disagree", "wrong shape", "not json", "truncated"]
-DETECTABLE = {"totals disagree", "wrong shape", "not json", "truncated"}
 
 
 def unwrap(text: str) -> str:
@@ -47,13 +46,15 @@ def extract(chat, prompt: str, email: str, max_tokens: int, **options) -> dict:
 
 def repair(
     chat, prompt: str, email: str, schema: dict, reply: dict, max_tokens: int, rounds: int = 2
-) -> tuple[dict, int]:
-    """Try again until nothing detectable is wrong. Returns the last reply and the extra calls."""
+) -> tuple[dict, list[str]]:
+    """Try again until nothing detectable is wrong. Returns the last reply and why it retried."""
     messages = [{"role": "system", "content": prompt}, {"role": "user", "content": email}]
-    for used in range(rounds):
+    reasons: list[str] = []
+    while len(reasons) < rounds:
         problem, detail, _ = inspect(reply, schema)
         if problem is None:
-            return reply, used
+            break
+        reasons.append(problem)
         if problem == "truncated":
             max_tokens *= 4  # asking the model to "fix" a cut-off answer would cut it off again
         else:
@@ -65,4 +66,4 @@ def repair(
                 },
             ]
         reply = chat(messages, temperature=0, seed=0, max_tokens=max_tokens)
-    return reply, rounds
+    return reply, reasons
