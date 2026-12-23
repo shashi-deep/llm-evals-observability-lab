@@ -59,8 +59,8 @@ mapped back correctly, two tests fail.
 
 ## Limits
 
-- I wrote the questions, the answers and the labels. They are synthetic, and the errors are plain
-  ones. On subtle errors expect lower agreement.
+- The questions, answers and labels were written with Claude, not by independent annotators. They are
+  synthetic, and the errors are plain ones. On subtle errors expect lower agreement.
 - 48 pairs is small. The gap between 77% and 85% is not significant, as
   [02-eval-sample-size](../02-eval-sample-size) shows with this data. The swap effect is.
 - Grading alone works because these questions have a right answer. It cannot rank two answers that

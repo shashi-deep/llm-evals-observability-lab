@@ -36,7 +36,8 @@ and add `--live` to the demo in 01, 03, 04 or 06. It asks only for replies that 
 
 ## What to keep in mind
 
-- The test data, tickets, orders and usage records are invented, and I wrote the labels.
+- The test data, tickets, orders and usage records are invented. The data and its labels were written
+  with Claude, not by independent annotators.
 - One small model was measured. The numbers describe that model on this data. The methods carry
   over, the numbers do not.
 - Simulated results are called simulated in every README.
