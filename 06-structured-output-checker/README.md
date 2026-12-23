@@ -1,9 +1,9 @@
 # 06 Structured output checker
 
-You ask a model for JSON and parse the answer. It can be broken, cut off at the token limit, or
-valid JSON with a wrong number in it. The usual answer is a repair loop: send the error back and
-ask again. This project counts each kind of failure with a real local model, and checks what the
-loop really fixes. Here it fixed nothing.
+A checker that sorts a model's JSON answers by what is wrong with them, and a measurement of what a
+repair loop changes. An answer can be broken, cut off at the token limit, or valid JSON with a wrong
+number in it. The usual remedy is to send the error back and ask again. In this measurement the loop
+added no correct answers.
 
 ## Run it
 
@@ -13,7 +13,7 @@ uv run python 06-structured-output-checker/demo.py --live   # asks your own mode
 uv run pytest 06-structured-output-checker
 ```
 
-## What a real model did
+## Result
 
 The model is Ministral 3 3B in LM Studio at temperature 0. It reads 20 generated order emails, 16
 short ones and 4 with 14 lines. The right answer is known, because each email is generated from it.
@@ -28,8 +28,8 @@ not json                         1                2                0
 truncated                        3                3                4
 ```
 
-"Wrong value" is the dangerous row. The JSON is valid, the shape is right and the total adds up, so
-nothing in the program can notice. The loop made that row bigger.
+"Wrong value" is the most serious row. The JSON is valid, the shape is right and the total adds up,
+so the program cannot notice the error. The loop moved one more answer into that row.
 
 ```text
 What happened to each bad answer in the repair loop (15 extra calls)
@@ -41,11 +41,12 @@ What happened to each bad answer in the repair loop (15 extra calls)
   1 x truncated -> totals disagree -> truncated
 ```
 
-Raising the token limit did cure truncation: all three cut-off answers came back complete. They
-then failed the totals check, and arguing with the model about it made things worse. It put
-calculations and comments into the JSON, and once wrote that it had adjusted the total to match.
+Raising the token limit did cure truncation: all three cut-off answers came back complete. They then
+failed the totals check, and sending that error back made the answers worse. The model put
+calculations and comments into the JSON, and in one reply it stated that it had adjusted the total to
+match.
 
-## An enforced schema that was not enforced
+## A strict schema that was not enforced
 
 ```text
 Replies wrapped in a ```json fence, which an enforced schema cannot produce
@@ -55,9 +56,9 @@ Replies wrapped in a ```json fence, which an enforced schema cannot produce
 ```
 
 LM Studio 0.4.2 (llama.cpp engine 2.14.0) accepted a strict schema with `^\d{4}-\d{2}-\d{2}$` and
-enforced none of it, without an error. With `[0-9]` instead of `\d` it worked. So test once that
-your server really applies the schema you send. Enforcement fixes the shape. It cannot fix a wrong
-number or an answer that is too long.
+enforced none of it, without an error. With `[0-9]` instead of `\d` the schema was enforced. It is
+worth testing once that a server applies the schema it receives. Enforcement fixes the shape. It
+cannot fix a wrong number or an answer that is too long.
 
 ## How it works
 
@@ -68,15 +69,13 @@ number or an answer that is too long.
   problem is sent back with the exact error.
 - Code fences are removed before parsing. All 20 first answers had one.
 
-If the higher token limit is taken out of the loop, a test fails.
-
 ## Limits
 
-- 20 orders and one 3B model. A larger model may well repair its own mistakes. Measure yours.
-- The emails come from one template, and the traps are simple: "half a dozen", a cancelled line,
-  many lines.
+- 20 orders and one 3B model. A larger model may repair its own mistakes better.
+- The emails come from one template, and the difficulties are simple: "half a dozen", a cancelled
+  line, many lines.
 - "Wrong value" is strict. `water bottle (dozen)` instead of `water bottle` counts as wrong.
-- The totals check exists only because orders have a total. Look for a similar rule in your data.
+- The totals check is possible because orders have a total. Other data needs a rule of its own.
 
 ## Sources
 

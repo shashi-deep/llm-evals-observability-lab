@@ -1,13 +1,13 @@
 # 02 Eval sample size
 
-You change a prompt, the pass rate goes from 77% to 85%, and you ship it. With 48 test cases that
-gap can easily be luck. This project shows how often "B scored higher" is wrong, and tells you how
-many cases you need.
+A paired comparison for two prompts that ran on the same test cases, with simulations of how often
+common decision rules are wrong. With 48 cases, a pass rate that rises from 77% to 85% can easily be
+noise. The project also calculates how many cases are needed to confirm a gain.
 
 ## Run it
 
 ```
-uv run python 02-eval-sample-size/demo.py                    # simulations, about 20 seconds
+uv run python 02-eval-sample-size/demo.py                    # simulations, about 15 seconds
 uv run python 02-eval-sample-size/paired.py a.json b.json    # your own results
 uv run pytest 02-eval-sample-size
 ```
@@ -28,9 +28,9 @@ B is NOT better. How often each rule says it is:
   paired bootstrap     2.5%   3.4%   2.8%   2.0%
 ```
 
-Picking the higher score is close to a coin flip, and more cases do not help. The tests aim for at
-most 2.5% here, because a 5% two-sided test splits its errors over both directions. The bootstrap
-goes slightly over that at 50 cases.
+Picking the higher score is close to a coin flip, and more cases do not help. The target for the
+tests is at most 2.5%, because a 5% two-sided test splits its errors over both directions. The
+bootstrap goes over that at 50 and 100 cases.
 
 ## Missed improvements (simulation)
 
@@ -43,12 +43,12 @@ Cases needed for an 80% chance to notice (alpha 0.05, McNemar):
 ```
 
 "Disagree" is the share of cases where exactly one of the two prompts passes. With 200 cases and a
-real 5 point gain, McNemar notices 29% of the time, and a test that ignores the pairing only 21%.
+real 5 point gain, McNemar notices 29% of the time, and a test that ignores the pairing 21%.
 
-Trying many prompts makes it worse. Take 20 prompts that are no better than A, and one of them
-"wins" 20.7% of the time. Dividing alpha by 20 brings that down to 1.1%.
+Trying many prompts raises the false alarm rate. With 20 prompts that are no better than A, at least
+one of them "wins" 20.7% of the time. Dividing alpha by 20 brings that down to 1.1%.
 
-## A real example
+## Applied to recorded results
 
 Two ways of using a local model as a judge, from
 [01-llm-judge-calibration](../01-llm-judge-calibration):
@@ -67,14 +67,14 @@ Two ways of using a local model as a judge, from
 - The bootstrap resamples whole cases, so each case keeps both of its results.
 - `cases_needed` is the usual formula for McNemar's test. A test simulates its answer for a 5 point
   gain (626 cases) and checks that the power is close to the promised 80%.
-- If `mcnemar_test` is replaced by "higher score wins", two tests fail.
 
 ## Limits
 
-- One run per case. If your model gives different answers each time, that noise is mixed in.
+- One run per case. If the model gives different answers each time, that noise is mixed in.
   [03-golden-set-gate](../03-golden-set-gate) handles repeated runs.
 - The simulation assumes independent cases. Ten variations of one question are closer to one case.
-- Planning a run from the gap you just saw is optimistic, since a lucky gap looks larger than it is.
+- Planning a run from an observed gap is optimistic, since a gap found by chance is larger than the
+  real one.
 - Checking the p-value after every batch and stopping when it looks good raises false alarms. That
   is not covered here.
 

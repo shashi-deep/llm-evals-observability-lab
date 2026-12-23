@@ -36,7 +36,9 @@ def main() -> None:
             f"with alpha divided by {prompts}: {rate['corrected']:.1%}"
         )
 
-    print("\nA real one: two ways to use a local model as a judge (from 01-llm-judge-calibration)")
+    print(
+        "\nRecorded results: a local model used as a judge in two ways (01-llm-judge-calibration)"
+    )
     names = ("judge_both_answers.json", "judge_one_answer.json")
     results = [json.loads((HERE / "data" / name).read_text("utf-8")) for name in names]
     print("  " + summary(*results).replace("\n", "\n  "))

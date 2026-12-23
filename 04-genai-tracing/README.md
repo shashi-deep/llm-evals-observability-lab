@@ -1,9 +1,9 @@
 # 04 GenAI tracing without leaking the conversation
 
-OpenTelemetry has standard names for tracing model calls, agents and tools. Two things go wrong in
-practice: the names keep changing, and customer text ends up in the tracing backend even with
-content capture turned off. This project traces a small agent, checks every span against the
-published attribute lists, and closes the second gap.
+OpenTelemetry tracing for an LLM agent that keeps customer text out of the exported spans. With the
+SDK defaults, text can reach the tracing backend even when content capture is turned off, because
+error messages are copied into the span. The attribute names also change between releases of the
+GenAI conventions, so every span is checked against the published attribute lists.
 
 ## Run it
 
@@ -32,8 +32,8 @@ Two runs of the agent. The second customer has no order, so the tool raises.
 ## The leak
 
 The tool raises `LookupError("no order for tomas@example.com")`. Quoting the input in an error is
-normal. The Python SDK's `start_as_current_span` then copies that message into the span status, the
-exception event and the stack trace. The content setting has no say in it.
+common. The Python SDK's `start_as_current_span` copies that message into the span status, the
+exception event and the stack trace, whatever the content setting says.
 
 ```text
 How often does '@example.com' appear in the exported spans?
@@ -42,11 +42,11 @@ How often does '@example.com' appear in the exported spans?
   all 8 spans, OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT=SPAN_ONLY: 14
 ```
 
-The fix is in `AgentTracer._span`: turn the SDK's exception recording off, set `error.type` to the
-exception class, and copy the message only when content is allowed. The failure stays visible.
+`AgentTracer._span` turns the SDK's exception recording off, sets `error.type` to the exception
+class, and copies the message only when content is allowed. The failure stays visible.
 
-The demo shows a second trap: the agent span carries the sum of its model calls, so adding up input
-tokens over every span gives 1086 instead of 543. The conventions warn about this.
+The agent span carries the sum of its model calls, so adding up input tokens over every span counts
+them twice: 1086 instead of 543. The conventions warn about this.
 
 ## How it works
 
@@ -59,16 +59,14 @@ tokens over every span gives 1086 instead of 543. The conventions warn about thi
 - `gen_ai.prompt.name` and `gen_ai.prompt.version` are set, so a trace can point to an exact
   prompt. See [07-prompt-registry](../07-prompt-registry).
 
-If exception recording is switched back on, the five leak tests fail.
-
 ## Status of the conventions (checked 23 December 2026)
 
-- They moved out of the main repo into
+- They moved out of the main repository into
   [semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai). The
   first release there is
   [v0.1.0](https://github.com/open-telemetry/semantic-conventions-genai/releases/tag/v0.1.0), from
-  21 November 2026. Everything is still marked **Development**, so names can change again.
-- v0.1.0 renamed things that dashboards rely on. For example,
+  21 November 2026. Everything is still marked "Development", so names can change again.
+- v0.1.0 renamed attributes that dashboards rely on. For example,
   `gen_ai.usage.cache_creation.input_tokens` is now `gen_ai.usage.cache_write.input_tokens`, and
   the `gen_ai.client.token.usage` metric was replaced.
 - It also requires messages to be structured values instead of JSON strings. The Python SDK 1.46
@@ -77,9 +75,10 @@ If exception recording is switched back on, the five leak tests fail.
 ## Limits
 
 - Spans only. The metrics and the exception log events from the conventions are not implemented.
-- `lm_studio` is my own value for `gen_ai.provider.name`. The list has no entry for LM Studio.
-- With content off, names still get out: tool names, the conversation id and the exception class.
-- Logs and HTTP client spans can leak text too. This covers only its own spans.
+- `lm_studio` is a custom value for `gen_ai.provider.name`. The list has no entry for LM Studio.
+- With content off, names are still exported: tool names, the conversation id and the exception
+  class.
+- Logs and HTTP client spans can leak text too. Only the spans created here are covered.
 
 ## Sources
 

@@ -1,9 +1,9 @@
 # 03 Golden set gate
 
-You keep a set of test cases and block any prompt change that lowers the score. But the model does
-not answer the same way every time, so the score moves even when nothing changed. People get used
-to pressing "re-run", and then a real drop gets through. This gate blocks only drops that the noise
-does not explain, and prints which cases flipped.
+A CI gate for prompt and model changes that blocks a drop on a golden set only when noise does not
+explain it, and lists the cases that flipped. A model does not answer the same way every time, so a
+score moves even when nothing changed. A gate that blocks every lower score raises so many false
+alarms that people learn to re-run it, and a real drop gets through.
 
 ## Run it
 
@@ -18,9 +18,9 @@ uv run python 03-golden-set-gate/gate.py baseline.json candidate.json --must-pas
 The files map a case id to a list of `true` or `false`, one per run. The command exits 1 when the
 change is blocked, so it works as a CI step.
 
-## What happened with a real model
+## Result
 
-The task is sorting support tickets into P1, P2 and P3. There are 40 invented tickets, and the model
+The task is sorting support tickets into P1, P2 and P3. There are 40 synthetic tickets, and the model
 is Ministral 3 3B at temperature 0.7. Version 2 of the prompt drops the rule "staging problems are
 always P3". Version 3 says the same as version 1 in other words.
 
@@ -36,10 +36,10 @@ fixed: staging-03
 ok to merge
 ```
 
-The list of flips is the useful part. `pay-04` is a payment ticket that went from 5 of 5 to 0 of 5,
+The list of flips shows side effects. `pay-04` is a payment ticket that went from 5 of 5 to 0 of 5,
 although the payment rule was not touched.
 
-Then the same prompt against itself, where every block is a false alarm:
+The same prompt was also compared with itself, where every block is a false alarm:
 
 ```text
   block if the score of one run is lower:    40%
@@ -47,16 +47,17 @@ Then the same prompt against itself, where every block is a false alarm:
   this gate:                                 0%
 ```
 
-## A trap with seeds
+## Seeds
 
 ```text
   a seed for every case and run:  85 78 78 80 78 80 88 75 80 80
   one seed for all cases of a run: 85 57 75 75 75
 ```
 
-If all cases of a run use the same seed, the sampler draws the same random numbers for each of
-them, so they go wrong together. One run fell to 57%. Averaging over cases does not remove that kind
-of noise, and the test below assumes that it is not there. So every case and run has its own seed.
+If all cases of a run use the same seed, the sampler draws the same random numbers for each of them,
+so the cases go wrong together. One run fell to 57%. Averaging over cases does not remove that kind
+of noise, and the test below assumes that it is absent. Every case and run therefore has its own
+seed.
 
 ## How it works
 
@@ -64,21 +65,21 @@ of noise, and the test below assumes that it is not there. So every case and run
   interchangeable, and the chance of each split is known exactly (hypergeometric). Adding up the
   cases gives an exact p-value without any resampling. This is the one-sided exact
   Cochran-Mantel-Haenszel test with one group per case.
-- A change is blocked if the drop is above the tolerance (2 points) **and** p is below 0.05.
+- A change is blocked if the drop is above the tolerance (2 points) and p is below 0.05.
 - A must-pass case blocks on its own when it fails most of its runs, even if the score went up.
 - "Broke" means from at least 80% of runs passing to at most 20%. "Fixed" is the reverse.
 
-If the p-value condition is removed, the test with simulated noise fails.
-
 ## Limits
 
-- The 0% comes from splitting the same ten runs in 252 ways. These splits overlap, so it is a check,
-  not a precise rate. A test with simulated noise allows up to 6%.
-- The question answered is "did behaviour on these cases get worse?", not "is this prompt worse in
-  general?". For that, see [02-eval-sample-size](../02-eval-sample-size).
-- Small drops pass. With 40 cases and five runs, a loss of one or two cases may not be blocked.
-  Put the cases you cannot lose on the must-pass list.
-- Merging many changes that each lose a little adds up. Compare with a fixed baseline now and then.
+- The 0% comes from 252 overlapping splits of the same ten runs. It is a consistency check and not an
+  estimate of the false alarm rate. A test with simulated noise allows up to 6%.
+- The gate answers whether behaviour on these cases got worse. Whether a prompt is worse in general
+  needs more cases, see [02-eval-sample-size](../02-eval-sample-size).
+- Small drops pass. With 40 cases and five runs, a loss of one or two cases may not be blocked. Cases
+  that must not be lost belong on the must-pass list.
+- Many merged changes that each lose a little add up. Compare with a fixed baseline from time to time.
+- The tickets and their expected labels were generated with a language model and not checked by
+  independent annotators.
 - The baseline is only 79.5% right, so this prompt and model are not good at the task.
 
 ## Sources

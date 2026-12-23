@@ -36,7 +36,7 @@ def test_bootstrap_interval_covers_the_gap_and_narrows_with_more_cases():
 
 
 def test_picking_the_higher_score_is_often_wrong_and_mcnemar_is_not():
-    """The point of the project. Two equal prompts, 100 cases."""
+    """Two equal prompts, 100 cases."""
     simulated = [simulate.run_eval(random.Random(seed), 100, 0.8, 0.0, 0.2) for seed in range(2000)]
     naive = sum(simulate.scored_higher(*e, 100) for e in simulated) / 2000
     tested = sum(simulate.mcnemar_test(*e, 100) for e in simulated) / 2000
@@ -62,7 +62,7 @@ def test_the_planned_number_of_cases_gives_about_the_promised_power():
     assert sum(noticed) / 1500 == pytest.approx(0.8, abs=0.05)
 
 
-def test_the_real_example_is_not_enough_evidence():
+def test_the_recorded_results_are_not_enough_evidence():
     data = Path(__file__).parent / "data"
     names = ("judge_both_answers.json", "judge_one_answer.json")
     a, b = (json.loads((data / name).read_text("utf-8")) for name in names)

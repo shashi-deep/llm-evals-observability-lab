@@ -1,12 +1,12 @@
 # 05 LLM cost attribution
 
-The provider sends one bill. You need to know which tenant and which feature caused it, and to hear
-about a budget before the month is over. The usage records have traps: cached tokens have their own
+A calculator that turns token usage records into cost per tenant and per feature, with budget alerts.
+The provider sends one bill, and the usage records are easy to misread: cached tokens have their own
 price, providers count them differently, failed attempts cost money too, and log pipelines deliver
 some records twice.
 
-**All prices here are made up.** They live in `prices.example.toml` and are marked as examples. The
-usage month is synthetic as well.
+The prices in `prices.example.toml` are example values and not from any provider. The month of usage
+is synthetic.
 
 ## Run it
 
@@ -16,10 +16,10 @@ uv run python 05-llm-cost-attribution/cost.py usage.jsonl prices.toml   # your o
 uv run pytest 05-llm-cost-attribution
 ```
 
-`cost.py` exits 1 if a budget is spent and 2 if a model has no price. The record format is at the
-top of the file.
+`cost.py` exits 1 if a budget is spent and 2 if a model has no price. The record format is described
+at the top of the file.
 
-## What the shortcuts cost
+## Result
 
 ```text
 By tenant
@@ -34,7 +34,7 @@ By feature
   total            127.15
 ```
 
-The same records, with one shortcut taken at a time:
+The same records, with one common shortcut taken at a time:
 
 ```text
 The same month with one shortcut taken
@@ -44,8 +44,8 @@ The same month with one shortcut taken
   records delivered twice, counted twice    129.22    +1.6%
 ```
 
-The sizes depend on the traffic I made up: a chat feature with 80% cached input, 6% retries and 2%
-duplicates. Run your own records to see which mistake matters for you.
+The sizes depend on the synthetic traffic: a chat feature with 80% cached input, 6% retries and 2%
+duplicates. With other traffic a different shortcut may matter most.
 
 ## Budget alerts
 
@@ -56,30 +56,28 @@ Budget alerts, on the day they would have fired
   2026-11-24 tenant acme: 80% of the 60 budget used
 ```
 
-Each level fires once, at the record that crosses it. The demo also prints a forecast from the
-first week. It is close here only because the synthetic traffic is steady.
+Each level fires once, at the record that crosses it. The demo also prints a forecast from the first
+week. It is close to the final figures because the synthetic traffic is steady.
 
 ## How it works
 
-- **What "input tokens" means is set per model.** OpenAI counts cached tokens inside
-  `input_tokens`. Anthropic reports them next to it. Use the wrong rule and you bill cached tokens
-  twice or not at all. If a record has more cached than input tokens under the "inside" rule, the
-  code stops and names the setting to change.
-- **Every attempt is billed.** Records are unique by request id and attempt, so a retry counts and a
+- The meaning of "input tokens" is set per model. OpenAI counts cached tokens inside `input_tokens`,
+  Anthropic reports them next to it. The wrong rule bills cached tokens twice or not at all. If a
+  record has more cached than input tokens under the "inside" rule, the code stops and names the
+  setting to change.
+- Every attempt is billed. Records are unique by request id and attempt, so a retry counts and a
   record delivered twice does not.
-- **Nothing disappears.** Missing tenants and features get their own row. A model without a price
-  is reported and never billed as zero.
-- **Money is `Decimal`.** A test checks that tenant and feature sums equal the total exactly.
-
-If cached tokens are no longer subtracted from the input, two tests fail.
+- Missing tenants and features get their own row. A model without a price is reported and never
+  billed as zero.
+- Money is `Decimal`. A test checks that tenant and feature sums equal the total exactly.
 
 ## Limits
 
-- One price per model for the whole period. Price changes, batch discounts and the different
-  cache lifetimes some providers charge for are not modelled.
-- It trusts the usage records. Compare the total with the invoice before you charge anyone.
+- One price per model for the whole period. Price changes, batch discounts and the different cache
+  lifetimes some providers charge for are not modelled.
+- The usage records are taken as correct. Compare the total with the invoice before charging anyone.
 - A request that failed without a usage record cannot be counted.
-- Alerts are computed when you run it. It is not a live limiter.
+- Alerts are computed when the program runs. It does not limit live traffic.
 
 ## Sources
 

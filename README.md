@@ -1,25 +1,22 @@
 # LLM evals and observability lab
 
-Seven small projects on measuring and watching systems that use a language model: is the judge fair,
-is the new prompt really better, what did it cost, and which prompt produced that answer.
+Tools and measurements for running applications that use a language model: calibrating an LLM judge,
+deciding whether a prompt change is a real improvement, tracing without leaking customer text,
+attributing cost, and finding the exact prompt behind an answer.
 
-Each folder solves one problem with a few hundred lines of Python, a demo and tests. Where a model
-is involved, its replies were recorded from a small local model (Ministral 3 3B in LM Studio), so
-everything replays without a model or an API key.
-
-| Project | Problem | Result from a run |
+| Project | Problem | Result |
 | --- | --- | --- |
-| [01-llm-judge-calibration](01-llm-judge-calibration) | A model that grades answers may have habits instead of judgement | Same judge, same 48 pairs: 10% or 60% agreement with the labels, depending on which slot the good answer was in. Grading one answer at a time: 85% |
-| [02-eval-sample-size](02-eval-sample-size) | "Prompt B scored higher" is often luck | Simulated, two equal prompts, 100 cases: B "wins" 46% of the time. With McNemar's test: 1.7% |
-| [03-golden-set-gate](03-golden-set-gate) | A gate on eval scores blocks harmless changes, because the model is noisy | Local model, same prompt twice: "block if the score is lower" fires 40% of the time, this gate 0%. A dropped rule was blocked (79.5% to 74.0%) with the flipped cases listed |
-| [04-genai-tracing](04-genai-tracing) | Customer text reaches the tracing backend with content capture off | A failing tool wrote the customer's email into its span 3 times with SDK defaults, and 0 times here |
-| [05-llm-cost-attribution](05-llm-cost-attribution) | One bill, many tenants and features | Synthetic month, example prices: ignoring the cached token price overstates the bill by 59% |
-| [06-structured-output-checker](06-structured-output-checker) | A model's JSON can be broken, cut off, or valid and wrong | Local model, 20 orders: 10 correct on the first try and still 10 after 15 repair calls. One visible error became an invisible one |
-| [07-prompt-registry](07-prompt-registry) | "It came from prompt v2" means little if v2 was edited since | An id from an old trace returns the exact text, also after a rollback |
+| [01-llm-judge-calibration](01-llm-judge-calibration) | A model that grades answers can favour a position over content | Agreement with the labels was 10% or 60%, depending only on the slot of the good answer. Grading one answer per request removed the effect |
+| [02-eval-sample-size](02-eval-sample-size) | "Prompt B scored higher" is often noise | In simulation, one of two equal prompts "wins" 46% of the time with 100 cases. A paired test keeps false alarms below 2% |
+| [03-golden-set-gate](03-golden-set-gate) | A gate on eval scores blocks harmless changes, because the model is noisy | An exact test over repeated runs blocked a dropped rule and let a rewording pass |
+| [04-genai-tracing](04-genai-tracing) | Customer text reaches the tracing backend with content capture off | A failing tool leaks the customer's email with SDK defaults, and not with this tracer |
+| [05-llm-cost-attribution](05-llm-cost-attribution) | One bill, many tenants and features | Cost per tenant and feature with budget alerts. Ignoring the cached token price overstates the synthetic bill by 59% |
+| [06-structured-output-checker](06-structured-output-checker) | A model's JSON can be broken, cut off, or valid and wrong | A repair loop added no correct answers in 20 orders, and turned one visible error into an invisible one |
+| [07-prompt-registry](07-prompt-registry) | A label such as "prompt v2" does not identify the text if v2 was edited since | The version id contains a content hash, so an old trace leads to the exact text, also after a rollback |
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/).
+You need [uv](https://docs.astral.sh/uv/). No model or API key is required.
 
 ```
 uv sync
@@ -28,19 +25,30 @@ uv run pytest                                     # all tests
 uv run python check_readme.py                     # demo output still matches the READMEs
 ```
 
-`check_readme.py` runs in CI. It fails if a project README shows output that its demo no longer
-prints.
+The replies of the model were recorded and are stored in the repository. To try another model, start
+any OpenAI-compatible server, set `LAB_CHAT_URL` and `LAB_CHAT_MODEL`, and add `--live` to the demo
+in 01, 03, 04 or 06. It asks only for replies that are not saved yet.
 
-To try your own model, start any OpenAI-compatible server, set `LAB_CHAT_URL` and `LAB_CHAT_MODEL`,
-and add `--live` to the demo in 01, 03, 04 or 06. It asks only for replies that are not saved yet.
+## Layout
 
-## What to keep in mind
+| Path | Content |
+| --- | --- |
+| `01-llm-judge-calibration/` to `07-prompt-registry/` | One project each: README, code, `demo.py`, tests and recorded data |
+| `src/recorded_chat/` | Client that records model replies and replays them by a hash of the request |
+| `check_readme.py` | Fails if a project README shows output that its demo no longer prints. Runs in CI |
 
-- The test data, tickets, orders and usage records are invented. The data and its labels were written
-  with Claude, not by independent annotators.
-- One small model was measured. The numbers describe that model on this data. The methods carry
-  over, the numbers do not.
-- Simulated results are called simulated in every README.
+Two projects build on others: 02 checks a comparison made in 01, and 07 produces version ids for the
+`gen_ai.prompt.version` attribute that 04 sets on traces.
 
-The projects fit together: 07 creates the prompt ids that 04 puts on traces, and 02 checks a
-comparison made in 01.
+## Scope and limits
+
+- All model results come from one 3B model (Ministral 3 3B in LM Studio) on small synthetic sets.
+  They describe that model on this data and should not be read as general rates.
+- The test data, tickets, orders and usage records are synthetic. The data and its labels were
+  generated with a language model and not checked by independent annotators.
+- Simulated results are marked as simulated in every README.
+- The prices in 05 are example values.
+
+## Licence
+
+MIT
