@@ -38,7 +38,7 @@ def test_p_value_matches_counting_every_reshuffle():
 
 
 def test_noise_is_rarely_blocked_and_a_lower_score_is_not_a_reason_by_itself():
-    """The point of the project. Both sides come from the same unreliable model."""
+    """Both sides come from the same unreliable model."""
     rng = random.Random(1)
     rates = [1.0] * 20 + [0.5] * 20
     verdicts = [
@@ -72,6 +72,16 @@ def test_a_drop_inside_the_tolerance_passes():
     after = before | {"c0": [False] * 5}
     assert not gate.compare(before, after, tolerance=0.02).blocked
     assert gate.compare(before, after, tolerance=0.005).blocked
+
+
+def test_a_drop_of_exactly_the_tolerance_passes_at_every_score():
+    """40 cases with five runs: one case that goes from 5 to 1 passes is a drop of 2 points."""
+    for solid in range(1, 41):
+        before = {f"c{i}": [i < solid] * 5 for i in range(40)}
+        after = before | {"c0": [True] + [False] * 4}
+        verdict = gate.compare(before, after, tolerance=0.02)
+        assert verdict.p_value < gate.ALPHA
+        assert not verdict.blocked, solid
 
 
 def test_missing_cases_and_uneven_runs_are_refused():

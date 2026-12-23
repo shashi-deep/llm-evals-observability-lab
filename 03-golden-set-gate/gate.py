@@ -1,4 +1,4 @@
-"""Block a prompt or model change only when the golden set really got worse.
+"""Block a prompt or model change when the golden set got worse by more than noise explains.
 
 python gate.py baseline.json candidate.json [--must-pass id ...] [--tolerance 0.02]
 
@@ -92,9 +92,8 @@ def compare(
         if case in must_pass and after < 0.5:
             verdict.must_pass_failed.append(case)
     drop = verdict.baseline - verdict.candidate
-    verdict.blocked = bool(verdict.must_pass_failed) or (
-        drop > tolerance and verdict.p_value < ALPHA
-    )
+    too_large = drop > tolerance + 1e-9  # in floats, 159/200 - 155/200 is slightly more than 0.02
+    verdict.blocked = bool(verdict.must_pass_failed) or (too_large and verdict.p_value < ALPHA)
     return verdict
 
 
