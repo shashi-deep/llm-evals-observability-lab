@@ -40,7 +40,7 @@ def classify(reply: dict, schema: dict, truth: dict) -> str:
     return problem or ("correct" if value == truth else "wrong value")
 
 
-def extract(chat, prompt: str, email: str, schema: dict, max_tokens: int, **options) -> dict:
+def extract(chat, prompt: str, email: str, max_tokens: int, **options) -> dict:
     messages = [{"role": "system", "content": prompt}, {"role": "user", "content": email}]
     return chat(messages, temperature=0, seed=0, max_tokens=max_tokens, **options)
 
