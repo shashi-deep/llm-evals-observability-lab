@@ -2,7 +2,7 @@ import json
 
 import check
 import pytest
-from agent import answer
+from agent import answer, call_tool
 from demo import HERE, QUESTIONS, sdk_default_span
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from tracing import CAPTURE_SETTING, AgentTracer, make_tracer
@@ -67,6 +67,17 @@ def test_a_failed_tool_is_still_visible_without_its_message(run):
     tool = next(s for s in run("conv-2") if s["name"] == "execute_tool find_order")
     assert tool["attributes"]["error.type"] == "LookupError"
     assert tool["status"] == {"status_code": "ERROR"}
+
+
+def test_a_tool_the_agent_does_not_have_is_an_error_and_runs_nothing():
+    exporter = InMemorySpanExporter()
+    tracer = AgentTracer(make_tracer(exporter), "a", "m", "p", ("h", 1), "c")
+    arguments = json.dumps({"email": "mira@example.com"})
+    call = {"id": "1", "function": {"name": "cancel_order", "arguments": arguments}}
+    assert call_tool(tracer, call) == "error: no tool called cancel_order"
+    [span] = exporter.get_finished_spans()
+    assert span.name == "execute_tool cancel_order"
+    assert span.attributes["error.type"] == "LookupError"
 
 
 def test_the_sdk_default_would_have_leaked_it():

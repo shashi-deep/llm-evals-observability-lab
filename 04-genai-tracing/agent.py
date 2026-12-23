@@ -1,4 +1,4 @@
-"""A small support agent with one tool, traced. The customers and orders are invented."""
+"""A support agent with one tool, traced. The customers and orders are invented."""
 
 from __future__ import annotations
 
@@ -34,11 +34,16 @@ def find_order(email: str) -> dict:
     return ORDERS[email]
 
 
+HANDLERS = {"find_order": find_order}
+
+
 def call_tool(tracer: AgentTracer, call: dict) -> str:
-    arguments = json.loads(call["function"]["arguments"])
+    name, arguments = call["function"]["name"], json.loads(call["function"]["arguments"])
     try:
-        with tracer.tool(call["function"]["name"], call["id"], arguments) as span:
-            result = find_order(**arguments)
+        with tracer.tool(name, call["id"], arguments) as span:
+            if name not in HANDLERS:
+                raise LookupError(f"no tool called {name}")
+            result = HANDLERS[name](**arguments)
             tracer.tool_done(span, result)
             return json.dumps(result)
     except LookupError as error:

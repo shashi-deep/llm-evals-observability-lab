@@ -1,6 +1,5 @@
 {
- "source": "https://github.com/open-telemetry/semantic-conventions-genai/v0.1.0/docs/gen-ai",
- "tag": "v0.1.0",
+ "source": "https://github.com/open-telemetry/semantic-conventions-genai/tree/v0.1.0/docs/gen-ai",
  "spans": {
   "gen_ai.invoke_agent.internal": {
    "gen_ai.operation.name": {
