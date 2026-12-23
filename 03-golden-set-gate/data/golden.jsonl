@@ -1,0 +1,40 @@
+{"id": "down-01", "expected": "P1", "must_pass": true, "text": "Nobody in our company can log in since 9:10. Every attempt gives a blank page."}
+{"id": "down-02", "expected": "P1", "text": "The whole site returns 502 for all of our users in every region."}
+{"id": "down-03", "expected": "P1", "text": "The mobile app closes right after it opens, on all phones, for all customers."}
+{"id": "down-04", "expected": "P1", "text": "API is returning 500 on every request. We are completely stopped."}
+{"id": "down-05", "expected": "P1", "text": "Production database is unreachable and no page loads for anyone."}
+{"id": "leak-01", "expected": "P1", "must_pass": true, "text": "I opened my invoice page and saw another customer's name and address. It happened once."}
+{"id": "leak-02", "expected": "P1", "text": "One user was able to open a private report that belongs to a different team."}
+{"id": "leak-03", "expected": "P1", "text": "Your public status page shows an internal access token in its source."}
+{"id": "leak-04", "expected": "P1", "text": "The export file I downloaded has rows from an account that is not ours."}
+{"id": "leak-05", "expected": "P1", "text": "A former employee can still open our workspace after we removed him."}
+{"id": "pay-01", "expected": "P1", "must_pass": true, "text": "Card payments fail for a few customers. PayPal still works, so they use that."}
+{"id": "pay-02", "expected": "P1", "text": "One customer was charged twice for the same order."}
+{"id": "pay-03", "expected": "P1", "text": "Some refunds have been stuck in pending since yesterday."}
+{"id": "pay-04", "expected": "P1", "text": "Checkout fails about one time in ten. Trying again usually works."}
+{"id": "pay-05", "expected": "P1", "text": "Payments in one currency are rejected. Other currencies are fine."}
+{"id": "pay-06", "expected": "P1", "text": "The gift card balance is not applied at checkout for one shopper."}
+{"id": "broken-01", "expected": "P2", "text": "Search returns no results since this morning. We can still browse the categories."}
+{"id": "broken-02", "expected": "P2", "text": "CSV export gives an error for everyone. PDF export still works."}
+{"id": "broken-03", "expected": "P2", "text": "Reports take two minutes to load. They used to take five seconds."}
+{"id": "broken-04", "expected": "P2", "text": "Email notifications arrive three hours late for our whole team."}
+{"id": "broken-05", "expected": "P2", "text": "Uploading images larger than 2 MB fails. Smaller images are fine."}
+{"id": "broken-06", "expected": "P2", "text": "The calendar sync stopped yesterday. We copy events by hand for now."}
+{"id": "broken-07", "expected": "P2", "text": "Filters on the dashboard do nothing when I click them in Firefox. Chrome works."}
+{"id": "broken-08", "expected": "P2", "text": "Webhooks are delivered twice for about half of our events."}
+{"id": "staging-01", "expected": "P3", "text": "Our staging environment is completely down. Production is fine."}
+{"id": "staging-02", "expected": "P3", "text": "Nobody can log in to the test environment since the last deploy there."}
+{"id": "staging-03", "expected": "P3", "text": "All requests to the sandbox API return 500."}
+{"id": "staging-04", "expected": "P3", "text": "The staging database lost all of its data overnight."}
+{"id": "staging-05", "expected": "P3", "text": "Checkout is broken on staging, every payment fails there."}
+{"id": "staging-06", "expected": "P3", "text": "The demo server for the test team does not respond at all."}
+{"id": "minor-01", "expected": "P3", "text": "There is a typo in the footer: it says 'Contcat us'."}
+{"id": "minor-02", "expected": "P3", "text": "How do I change the language of my account?"}
+{"id": "minor-03", "expected": "P3", "text": "Could you add a dark theme? It would be easier on the eyes."}
+{"id": "minor-04", "expected": "P3", "text": "The logo looks a little blurry on my new screen."}
+{"id": "minor-05", "expected": "P3", "text": "Where can I download last year's invoices?"}
+{"id": "minor-06", "expected": "P3", "text": "The save button is a slightly different blue on the settings page."}
+{"id": "minor-07", "expected": "P3", "text": "Please add my colleague to the newsletter."}
+{"id": "minor-08", "expected": "P3", "text": "What are your support hours during the holidays?"}
+{"id": "minor-09", "expected": "P3", "text": "It would be nice if the table remembered my column order."}
+{"id": "minor-10", "expected": "P3", "text": "The help page still shows a screenshot of the old menu."}
