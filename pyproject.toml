@@ -1,0 +1,25 @@
+[project]
+name = "llm-evals-observability-lab"
+version = "0.1.0"
+description = "Seven small projects on measuring and watching LLM systems"
+requires-python = ">=3.11"
+dependencies = ["jsonschema>=4.26,<5", "opentelemetry-sdk>=1.46,<2"]
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.17"]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "recorded_chat"
+
+[tool.pytest.ini_options]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
