@@ -12,15 +12,20 @@ KINDS = ["correct", "wrong value", "totals disagree", "wrong shape", "not json",
 
 def unwrap(text: str) -> str:
     """Take the answer out of a ```json fence. This needs no second model call."""
-    fenced = re.search(r"```(?:json)?\s*\n(.*?)\n\s*```", text, re.DOTALL)
+    fenced = re.search(r"```(?:json)?\s*(.*?)\s*```", text, re.DOTALL)
     return fenced[1] if fenced else text
+
+
+def refuse_constant(name: str) -> None:
+    """Python reads NaN and Infinity, which are not JSON. A NaN total would pass the checks."""
+    raise ValueError(f"{name} is not allowed")
 
 
 def inspect(reply: dict, schema: dict) -> tuple[str | None, str, dict | None]:
     """Everything that can be seen without knowing the right answer: (problem, detail, value)."""
     try:
-        value = json.loads(unwrap(reply["content"]))
-    except json.JSONDecodeError as error:
+        value = json.loads(unwrap(reply["content"]), parse_constant=refuse_constant)
+    except ValueError as error:  # includes JSONDecodeError
         if reply["finish_reason"] == "length":
             return "truncated", "the reply hit the token limit", None
         return "not json", f"not valid JSON: {error}", None
