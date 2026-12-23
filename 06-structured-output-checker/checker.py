@@ -13,7 +13,7 @@ DETECTABLE = {"totals disagree", "wrong shape", "not json", "truncated"}
 
 def unwrap(text: str) -> str:
     """Take the answer out of a ```json fence. This needs no second model call."""
-    fenced = re.fullmatch(r"\s*```(?:json)?\s*\n(.*?)\n?\s*```\s*", text, re.DOTALL)
+    fenced = re.search(r"```(?:json)?\s*\n(.*?)\n\s*```", text, re.DOTALL)
     return fenced[1] if fenced else text
 
 
@@ -59,7 +59,10 @@ def repair(
         else:
             messages += [
                 {"role": "assistant", "content": reply["content"]},
-                {"role": "user", "content": f"That answer has a problem: {detail}. Send it again."},
+                {
+                    "role": "user",
+                    "content": f"Problem: {detail}. Reply with the corrected JSON only.",
+                },
             ]
         reply = chat(messages, temperature=0, seed=0, max_tokens=max_tokens)
     return reply, rounds

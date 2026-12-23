@@ -15,7 +15,7 @@ from orders import SCHEMA, make_orders
 
 from recorded_chat import RecordedChat
 
-MAX_TOKENS = 400
+MAX_TOKENS = 300
 PROMPT = (
     "Extract the order from the email as JSON. Leave out cancelled lines. Write quantities as "
     "numbers and the date as YYYY-MM-DD. "
