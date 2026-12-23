@@ -17,7 +17,7 @@ from recorded_chat import RecordedChat
 MAX_TOKENS = 400
 PROMPT = (
     "Extract the order from the email as JSON. Leave out cancelled lines. Write quantities as "
-    "numbers and the date as YYYY-MM-DD. The total is the sum of quantity times unit price. "
+    "numbers and the date as YYYY-MM-DD. "
     "Reply with JSON only, matching this schema:\n" + json.dumps(SCHEMA)
 )
 STRICT_FORMAT = {

@@ -57,7 +57,9 @@ def make_order(rng: random.Random, lines: int) -> dict:
     total = round(sum(item["quantity"] * item["unit_price"] for item in items), 2)
     email = (
         f"Hello,\nI placed this order on {placed.day} {placed:%B %Y}, prices are in "
-        f"{CURRENCIES[currency]}:\n" + "\n".join(text) + f"\nThanks,\n{customer}"
+        f"{CURRENCIES[currency]}:\n"
+        + "\n".join(text)
+        + f"\nI expect to pay {total:.2f} in total.\nThanks,\n{customer}"
     )
     truth = {
         "customer": customer,
