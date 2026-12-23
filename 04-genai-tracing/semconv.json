@@ -1,0 +1,360 @@
+{
+ "source": "https://github.com/open-telemetry/semantic-conventions-genai/v0.1.0/docs/gen-ai",
+ "tag": "v0.1.0",
+ "spans": {
+  "gen_ai.invoke_agent.internal": {
+   "gen_ai.operation.name": {
+    "level": "Required",
+    "type": "string"
+   },
+   "error.type": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.agent.description": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.agent.name": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.conversation.id": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.data_source.id": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.output.type": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.request.choice.count": {
+    "level": "Conditionally Required",
+    "type": "int"
+   },
+   "gen_ai.request.seed": {
+    "level": "Conditionally Required",
+    "type": "int"
+   },
+   "gen_ai.request.frequency_penalty": {
+    "level": "Recommended",
+    "type": "double"
+   },
+   "gen_ai.request.max_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.request.model": {
+    "level": "Recommended",
+    "type": "string"
+   },
+   "gen_ai.request.presence_penalty": {
+    "level": "Recommended",
+    "type": "double"
+   },
+   "gen_ai.request.stop_sequences": {
+    "level": "Recommended",
+    "type": "string[]"
+   },
+   "gen_ai.request.temperature": {
+    "level": "Recommended",
+    "type": "double"
+   },
+   "gen_ai.request.top_p": {
+    "level": "Recommended",
+    "type": "double"
+   },
+   "gen_ai.response.finish_reasons": {
+    "level": "Recommended",
+    "type": "string[]"
+   },
+   "gen_ai.usage.input_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.output_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.input.messages": {
+    "level": "Opt-In",
+    "type": "any"
+   },
+   "gen_ai.input.messages_ref": {
+    "level": "Opt-In",
+    "type": "string"
+   },
+   "gen_ai.output.messages": {
+    "level": "Opt-In",
+    "type": "any"
+   },
+   "gen_ai.output.messages_ref": {
+    "level": "Opt-In",
+    "type": "string"
+   },
+   "gen_ai.system_instructions": {
+    "level": "Opt-In",
+    "type": "any"
+   },
+   "gen_ai.system_instructions_ref": {
+    "level": "Opt-In",
+    "type": "string"
+   },
+   "gen_ai.tool.definitions": {
+    "level": "Opt-In",
+    "type": "any"
+   },
+   "gen_ai.tool.definitions_ref": {
+    "level": "Opt-In",
+    "type": "string"
+   }
+  },
+  "gen_ai.client.inference": {
+   "gen_ai.operation.name": {
+    "level": "Required",
+    "type": "string"
+   },
+   "gen_ai.provider.name": {
+    "level": "Required",
+    "type": "string"
+   },
+   "error.type": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.conversation.id": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.output.type": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.prompt.name": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.prompt.version": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.request.choice.count": {
+    "level": "Conditionally Required",
+    "type": "int"
+   },
+   "gen_ai.request.model": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.request.seed": {
+    "level": "Conditionally Required",
+    "type": "int"
+   },
+   "gen_ai.request.stream": {
+    "level": "Conditionally Required",
+    "type": "boolean"
+   },
+   "gen_ai.request.top_k": {
+    "level": "Conditionally Required",
+    "type": "int"
+   },
+   "server.port": {
+    "level": "Conditionally Required",
+    "type": "int"
+   },
+   "gen_ai.conversation.compacted": {
+    "level": "Recommended",
+    "type": "boolean"
+   },
+   "gen_ai.request.frequency_penalty": {
+    "level": "Recommended",
+    "type": "double"
+   },
+   "gen_ai.request.max_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.request.presence_penalty": {
+    "level": "Recommended",
+    "type": "double"
+   },
+   "gen_ai.request.previous_response.id": {
+    "level": "Recommended",
+    "type": "string"
+   },
+   "gen_ai.request.reasoning.level": {
+    "level": "Recommended",
+    "type": "string"
+   },
+   "gen_ai.request.stop_sequences": {
+    "level": "Recommended",
+    "type": "string[]"
+   },
+   "gen_ai.request.temperature": {
+    "level": "Recommended",
+    "type": "double"
+   },
+   "gen_ai.request.top_p": {
+    "level": "Recommended",
+    "type": "double"
+   },
+   "gen_ai.response.finish_reasons": {
+    "level": "Recommended",
+    "type": "string[]"
+   },
+   "gen_ai.response.id": {
+    "level": "Recommended",
+    "type": "string"
+   },
+   "gen_ai.response.model": {
+    "level": "Recommended",
+    "type": "string"
+   },
+   "gen_ai.response.time_to_first_chunk": {
+    "level": "Recommended",
+    "type": "double"
+   },
+   "gen_ai.usage.audio.cache_read.input_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.audio.input_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.audio.output_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.cache_read.input_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.cache_write.input_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.image.cache_read.input_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.image.input_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.image.output_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.input_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.output_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.reasoning.output_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.text.cache_read.input_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.text.input_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "gen_ai.usage.text.output_tokens": {
+    "level": "Recommended",
+    "type": "int"
+   },
+   "server.address": {
+    "level": "Recommended",
+    "type": "string"
+   },
+   "gen_ai.input.messages": {
+    "level": "Opt-In",
+    "type": "any"
+   },
+   "gen_ai.input.messages_ref": {
+    "level": "Opt-In",
+    "type": "string"
+   },
+   "gen_ai.output.messages": {
+    "level": "Opt-In",
+    "type": "any"
+   },
+   "gen_ai.output.messages_ref": {
+    "level": "Opt-In",
+    "type": "string"
+   },
+   "gen_ai.prompt.variables": {
+    "level": "Opt-In",
+    "type": "any"
+   },
+   "gen_ai.system_instructions": {
+    "level": "Opt-In",
+    "type": "any"
+   },
+   "gen_ai.system_instructions_ref": {
+    "level": "Opt-In",
+    "type": "string"
+   },
+   "gen_ai.tool.definitions": {
+    "level": "Opt-In",
+    "type": "any"
+   },
+   "gen_ai.tool.definitions_ref": {
+    "level": "Opt-In",
+    "type": "string"
+   }
+  },
+  "gen_ai.execute_tool": {
+   "gen_ai.operation.name": {
+    "level": "Required",
+    "type": "string"
+   },
+   "gen_ai.tool.name": {
+    "level": "Required",
+    "type": "string"
+   },
+   "error.type": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.agent.name": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.conversation.id": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.tool.call.id": {
+    "level": "Conditionally Required",
+    "type": "string"
+   },
+   "gen_ai.tool.description": {
+    "level": "Recommended",
+    "type": "string"
+   },
+   "gen_ai.tool.type": {
+    "level": "Recommended",
+    "type": "string"
+   },
+   "gen_ai.tool.call.arguments": {
+    "level": "Opt-In",
+    "type": "any"
+   },
+   "gen_ai.tool.call.result": {
+    "level": "Opt-In",
+    "type": "any"
+   }
+  }
+ }
+}
