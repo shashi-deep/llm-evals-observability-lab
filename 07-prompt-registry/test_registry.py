@@ -23,6 +23,20 @@ def test_the_version_changes_with_any_change_to_text_or_settings(registry):
     assert len({i.split("-")[1] for i in ids}) == 3
 
 
+def test_a_number_is_not_given_out_twice_after_a_file_is_removed(registry):
+    first, second = registry.publish("p", "one"), registry.publish("p", "two")
+    (registry.folder / "p" / f"{first}.json").unlink()
+    third = registry.publish("p", "three")
+    assert (second.split("-")[0], third.split("-")[0]) == ("2", "3")
+
+
+def test_the_diff_shows_text_settings_and_a_final_newline(registry):
+    old = registry.publish("p", "Hi\nBye", {"seed": 1})
+    new = registry.publish("p", "Hi\nBye\n", {"seed": 2})
+    changes = [line for line in registry.diff("p", old, new).split("\n") if line[:1] in "+-"]
+    assert changes == [f"--- {old}", f"+++ {new}", "-seed = 1", "+seed = 2", "+"]
+
+
 def test_same_content_keeps_its_version_whatever_the_line_endings_or_key_order(registry):
     first = registry.publish("p", "a\nb", {"seed": 1, "temperature": 0})
     assert registry.publish("p", "a\r\nb", {"temperature": 0, "seed": 1}) == first

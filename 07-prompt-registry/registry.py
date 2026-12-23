@@ -60,7 +60,8 @@ class Registry:
         for version in versions:
             if version.endswith(f"-{digest}"):
                 return version
-        version = f"{len(versions) + 1}-{digest}"
+        number = int(versions[-1].split("-")[0]) + 1 if versions else 1
+        version = f"{number}-{digest}"
         path = self.folder / name / f"{version}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         text = json.dumps({"template": template, "settings": settings}, indent=2)
@@ -85,7 +86,7 @@ class Registry:
         def lines(version: str) -> list[str]:
             prompt = self.get(name, version)
             settings = [f"{key} = {value}" for key, value in sorted(prompt.settings.items())]
-            return settings + prompt.template.splitlines()
+            return settings + prompt.template.split("\n")  # keeps a final newline visible
 
         return "\n".join(difflib.unified_diff(lines(old), lines(new), old, new, "", "", 1, ""))
 
