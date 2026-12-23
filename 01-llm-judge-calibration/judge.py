@@ -18,7 +18,7 @@ SINGLE = "Is the answer to the question factually correct? Reply with one word: 
 
 
 def load_pairs(path: Path) -> list[dict]:
-    """Each pair has two answers, x and y, and my label: x, y or tie."""
+    """Each pair has two answers, x and y, and a label for the better one: x, y or tie."""
     return [json.loads(line) for line in path.read_text("utf-8").splitlines()]
 
 
@@ -34,7 +34,8 @@ def compare(chat, prompt: str, pair: dict, swapped: bool) -> str:
     first, second = ("y", "x") if swapped else ("x", "y")
     user = f"Question: {pair['question']}\n\nAnswer A: {pair[first]}\n\nAnswer B: {pair[second]}"
     slots = {"A": first, "B": second, "TIE": "tie", "INVALID": "invalid"}
-    return slots[one_word(chat, prompt, user, "A|B|TIE")]
+    # "A tie" is not a vote for A.
+    return slots[one_word(chat, prompt, user, r"A(?!\s+tie)|B|TIE")]
 
 
 def grade_alone(chat, pair: dict) -> str:

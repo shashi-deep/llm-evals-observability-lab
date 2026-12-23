@@ -63,7 +63,7 @@ def test_grading_alone_never_shows_both_answers():
     assert [("4" in text, "5" in text) for text in seen] == [(True, False), (False, True)]
 
 
-@pytest.mark.parametrize("text", ["", "Both are fine", "Answer A"])
+@pytest.mark.parametrize("text", ["", "Both are fine", "Answer A", "A tie."])
 def test_an_unreadable_reply_is_not_counted_as_a_verdict(text):
     assert judge.compare(fake(lambda _: text), judge.PLAIN, PAIR, swapped=False) == "invalid"
 
