@@ -14,7 +14,7 @@ everything replays without a model or an API key.
 | [03-golden-set-gate](03-golden-set-gate) | A gate on eval scores blocks harmless changes, because the model is noisy | Local model, same prompt twice: "block if the score is lower" fires 40% of the time, this gate 0%. A dropped rule was blocked (79.5% to 74.0%) with the flipped cases listed |
 | [04-genai-tracing](04-genai-tracing) | Customer text reaches the tracing backend with content capture off | A failing tool wrote the customer's email into its span 3 times with SDK defaults, and 0 times here |
 | [05-llm-cost-attribution](05-llm-cost-attribution) | One bill, many tenants and features | Synthetic month, example prices: ignoring the cached token price overstates the bill by 59% |
-| [06-structured-output-checker](06-structured-output-checker) | A model's JSON can be broken, cut off, or valid and wrong | RESULT06 |
+| [06-structured-output-checker](06-structured-output-checker) | A model's JSON can be broken, cut off, or valid and wrong | Local model, 20 orders: 10 correct on the first try and still 10 after 15 repair calls. One visible error became an invisible one |
 | [07-prompt-registry](07-prompt-registry) | "It came from prompt v2" means little if v2 was edited since | An id from an old trace returns the exact text, also after a rollback |
 
 ## Run it
