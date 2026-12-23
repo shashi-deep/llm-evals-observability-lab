@@ -1,4 +1,4 @@
-"""Gate three prompt changes with a real local model, then measure false alarms of the gate.
+"""Gate two prompt changes with a real local model, then measure false alarms of the gate.
 
 python demo.py          replay the saved replies
 python demo.py --live   ask the local model for anything not saved yet
@@ -45,7 +45,7 @@ def main() -> None:
     ten_runs = evaluate.run_prompt(chat, "v1", 2 * RUNS)
     baseline = take(ten_runs, range(RUNS))
     print(f"{len(cases)} cases, {RUNS} runs each, temperature 0.7, baseline prompt v1")
-    for name in ("v4-no-staging-rule", "v2-shorter", "v3-reworded"):
+    for name in ("v2-no-staging-rule", "v3-reworded"):
         print(f"\n--- v1 -> {name}")
         print(describe(compare(baseline, evaluate.run_prompt(chat, name, RUNS), must_pass)))
 
@@ -54,11 +54,11 @@ def main() -> None:
     print(f"  block if the score of one run is lower:    {one_run:.0%}")
     print(f"  block if the score of five runs is lower:  {lower:.0%}")
     print(f"  this gate:                                 {blocked:.0%}")
-    shared = evaluate.run_prompt(chat, "v1", 2 * RUNS, shared_seed=True)
-    _, _, blocked = false_alarms(shared)
-    print(f"  this gate, one seed shared by all cases:   {blocked:.0%}")
-    print("  scores of ten runs, own seeds:   " + spread(ten_runs))
-    print("  scores of ten runs, shared seed: " + spread(shared))
+
+    shared = evaluate.run_prompt(chat, "v1", RUNS, shared_seed=True)
+    print("\n--- Score of each run of v1, in percent")
+    print(f"  a seed for every case and run:  {spread(ten_runs)}")
+    print(f"  one seed for all cases of a run: {spread(shared)}")
 
 
 def spread(results: dict) -> str:

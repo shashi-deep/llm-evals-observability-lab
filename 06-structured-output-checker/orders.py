@@ -69,7 +69,7 @@ def make_order(rng: random.Random, lines: int) -> dict:
     return {"email": email, "truth": truth}
 
 
-def make_orders(seed: int = 11, small: int = 24, large: int = 6) -> list[dict]:
+def make_orders(seed: int = 11, small: int = 16, large: int = 4) -> list[dict]:
     rng = random.Random(seed)
     sizes = [rng.randint(1, 4) for _ in range(small)] + [14] * large
     return [make_order(rng, lines) for lines in sizes]

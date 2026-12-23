@@ -45,7 +45,7 @@ The same month with one shortcut taken
 ```
 
 The sizes depend on the traffic I made up: a chat feature with 80% cached input, 6% retries and 2%
-duplicates. The direction of each error does not.
+duplicates. Run your own records to see which mistake matters for you.
 
 ## Budget alerts
 
