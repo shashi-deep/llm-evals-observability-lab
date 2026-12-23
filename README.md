@@ -11,7 +11,7 @@ everything replays without a model or an API key.
 | --- | --- | --- |
 | [01-llm-judge-calibration](01-llm-judge-calibration) | A model that grades answers may have habits instead of judgement | Same judge, same 48 pairs: 10% or 60% agreement with the labels, depending on which slot the good answer was in. Grading one answer at a time: 85% |
 | [02-eval-sample-size](02-eval-sample-size) | "Prompt B scored higher" is often luck | Simulated, two equal prompts, 100 cases: B "wins" 46% of the time. With McNemar's test: 1.7% |
-| [03-golden-set-gate](03-golden-set-gate) | A gate on eval scores blocks harmless changes, because the model is noisy | RESULT03 |
+| [03-golden-set-gate](03-golden-set-gate) | A gate on eval scores blocks harmless changes, because the model is noisy | Local model, same prompt twice: "block if the score is lower" fires 40% of the time, this gate 0%. A dropped rule was blocked (79.5% to 74.0%) with the flipped cases listed |
 | [04-genai-tracing](04-genai-tracing) | Customer text reaches the tracing backend with content capture off | A failing tool wrote the customer's email into its span 3 times with SDK defaults, and 0 times here |
 | [05-llm-cost-attribution](05-llm-cost-attribution) | One bill, many tenants and features | Synthetic month, example prices: ignoring the cached token price overstates the bill by 59% |
 | [06-structured-output-checker](06-structured-output-checker) | A model's JSON can be broken, cut off, or valid and wrong | RESULT06 |

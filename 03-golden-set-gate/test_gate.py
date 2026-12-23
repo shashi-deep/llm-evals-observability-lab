@@ -6,6 +6,8 @@ import evaluate
 import gate
 import pytest
 
+from recorded_chat import RecordedChat
+
 
 def results(**rates: str) -> dict[str, list[bool]]:
     """results(a="11100") is a case that passed three of five runs."""
@@ -103,3 +105,14 @@ def test_command_line_exit_code(tmp_path, monkeypatch, capsys):
     assert "broke: b" in capsys.readouterr().out
     monkeypatch.setattr("sys.argv", ["gate.py", str(before), str(before)])
     assert gate.main() == 0
+
+
+def test_saved_replies_block_the_dropped_rule_and_pass_the_rewording():
+    chat = RecordedChat(evaluate.HERE / "data" / "replies.jsonl")
+    ten_runs = evaluate.run_prompt(chat, "v1", 10)
+    baseline = {case: runs[:5] for case, runs in ten_runs.items()}
+    dropped_rule = gate.compare(baseline, evaluate.run_prompt(chat, "v2-no-staging-rule", 5))
+    assert dropped_rule.blocked
+    assert "staging-06" in dropped_rule.broke
+    assert not gate.compare(baseline, evaluate.run_prompt(chat, "v3-reworded", 5)).blocked
+    assert not gate.compare(baseline, {case: runs[5:] for case, runs in ten_runs.items()}).blocked
